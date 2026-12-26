@@ -1,56 +1,62 @@
-# Gaze Optics — Moving to a Custom Domain
+# Gaze Optics — Custom Domain (`gaze.lengkhawm.online`)
 
-The site is currently live at `https://minatolun-dotcom.github.io/gazeoptics/`
-(GitHub Pages). A custom domain (e.g. `gazeoptics.in`) looks far more
-professional, builds trust, and helps local search ranking.
+The site is hosted on GitHub Pages and deployed by the workflow in
+`.github/workflows/deploy.yml` on every push to `main`.
+The target address is **https://gaze.lengkhawm.online/** — a subdomain of
+`lengkhawm.online`, whose DNS is managed at Cloudflare
+(nameservers `elisa.ns.cloudflare.com` and `damon.ns.cloudflare.com`).
 
-All the code is already configured to work under **any** domain — the build
-uses relative paths (`base: './'` in `vite.config.ts`), so switching is a
-5-minute, no-code task. Do it in this order:
+The site code is already set up for this domain (`base: './'`, so assets load
+from any address). Two one-time settings outside the code finish the switch.
 
-## 1. Buy a domain
-Pick a registrar (GoDaddy, Namecheap, Hostinger, etc.) and register the domain
-you want, e.g. `gazeoptics.in`. A `.in` domain is ideal for a Manipur store.
+## 1. Add the DNS record (Cloudflare)
 
-## 2. Point the domain at GitHub Pages (DNS)
-At your registrar, create these DNS records:
+In the Cloudflare dashboard for `lengkhawm.online` → **DNS → Records → Add record**:
 
-| Type  | Name    | Value                                 |
-|-------|---------|---------------------------------------|
-| A     | @       | `185.199.108.153`                     |
-| A     | @       | `185.199.109.153`                     |
-| A     | @       | `185.199.110.153`                     |
-| A     | @       | `185.199.111.153`                     |
-| CNAME | www     | `minatolun-dotcom.github.io`          |
+| Type  | Name   | Target                        | Proxy status           |
+|-------|--------|-------------------------------|------------------------|
+| CNAME | `gaze` | `minatolun-dotcom.github.io`  | **DNS only** (grey cloud) |
 
-DNS changes can take anywhere from a few minutes to 48 hours to propagate.
+Use DNS only, not Proxied. GitHub Pages needs to answer the certificate check
+directly. Delete any other record for `gaze` first.
 
-## 3. Tell GitHub about the domain
-In the repo **Settings → Pages**, under "Custom domain", enter your domain
-(e.g. `gazeoptics.in`) and save. GitHub will validate the DNS and enable HTTPS
-automatically (allow a few minutes for the certificate).
+## 2. Tell GitHub Pages about the domain
 
-## 4. Tell the site about the domain (this repo)
-Update these files and push — the deploy will handle the rest:
+This site deploys with GitHub Actions. In that mode a `CNAME` file in the repo
+is ignored — the domain must be set in the repository settings (or the API):
 
-- **`public/CNAME`** — create it with your domain as the only line:
+- **Web:** repo **Settings → Pages → Custom domain** → enter
+  `gaze.lengkhawm.online` → **Save**. When the DNS check passes, tick
+  **Enforce HTTPS** (GitHub issues the certificate, usually within minutes).
+- **API (same as the web setting):**
+  ```bash
+  gh api -X PUT repos/minatolun-dotcom/gazeoptics/pages -f cname=gaze.lengkhawm.online
   ```
-  gazeoptics.in
-  ```
-- **`index.html`** — replace the canonical + Open Graph URLs:
-  - `<link rel="canonical" href="https://gazeoptics.in/" />`
-  - `og:url` → `https://gazeoptics.in/`
-  - `og:image` → `https://gazeoptics.in/og-image.jpg`
-- **`public/robots.txt`** — update the `Sitemap:` line to `https://gazeoptics.in/sitemap.xml`
-- **`public/sitemap.xml`** — update `<loc>` to `https://gazeoptics.in/`
 
-> The JSON-LD structured data in `index.html` also has a `url` field pointing at
-> the GitHub Pages URL — update it to `https://gazeoptics.in/` at the same time.
+`public/CNAME` is kept in the repo only as a fallback for a branch-based
+deploy; the Actions deploy ignores it.
 
-## 5. Verify
-Open the new domain. You should see the site with a valid HTTPS padlock. Then
-submit the sitemap in [Google Search Console](https://search.google.com/search-console)
-so Google indexes the new address quickly.
+> Once the custom domain is set, `https://minatolun-dotcom.github.io/gazeoptics/`
+> redirects to `https://gaze.lengkhawm.online/`. Add the DNS record first so the
+> site never points at a dead address.
 
-## Not switching yet?
-Nothing to do — everything keeps working at the current GitHub Pages URL.
+## 3. Files already updated for the domain
+
+- `index.html` — canonical link, `og:url`, `og:image`, JSON-LD `url`
+- `public/robots.txt` — `Sitemap:` line
+- `public/sitemap.xml` — `<loc>`
+- `public/CNAME` — `gaze.lengkhawm.online`
+
+## 4. Verify
+
+```bash
+dig +short CNAME gaze.lengkhawm.online      # -> minatolun-dotcom.github.io.
+curl -sI https://gaze.lengkhawm.online/ | head -n 3   # -> HTTP/2 200
+```
+
+Then submit `https://gaze.lengkhawm.online/` in
+[Google Search Console](https://search.google.com/search-console) and submit
+its sitemap `https://gaze.lengkhawm.online/sitemap.xml`.
+
+Moving back to the GitHub Pages URL: clear the custom domain in
+**Settings → Pages** (or `gh api -X PUT repos/minatolun-dotcom/gazeoptics/pages -f cname=`).
