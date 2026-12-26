@@ -1,41 +1,44 @@
-import { ArrowUp, MapPin, Phone, Star } from 'lucide-react'
-import { brand, footer, locationInfo, navLinks, services } from '../../content/site'
-import { GlassesMark } from '../brand/GlassesMark'
+import { ArrowUp, ArrowUpRight, Glasses } from 'lucide-react'
+import { booking, footer, locationInfo } from '../../content/site'
 import { scrollToId } from '../../lib/scroll'
-import { InstagramIcon, WhatsAppIcon } from '../ui/icons'
+
+const BOOK_LINK = booking.waLink(booking.buildEyeTestMessage())
+
+const EXPLORE = [
+  { label: 'Eye care', id: 'care' },
+  { label: 'Lenses', id: 'lenses' },
+  { label: 'Showroom', id: 'showroom' },
+  { label: 'FAQ', id: 'faq' },
+  { label: 'Visit', id: 'visit' },
+]
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-ink text-porcelain">
-      {/* ambient glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-brass/10 blur-[120px]"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-6 pt-20 pb-10 lg:px-10">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
-          {/* Brand */}
-          <div>
-            <span className="inline-flex items-center gap-3 text-porcelain">
-              <GlassesMark className="h-9 w-9 text-brass" />
-              <span className="text-[14px] font-bold tracking-[0.32em] uppercase">{brand.name}</span>
-            </span>
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/60">{footer.tagline}</p>
-            <p className="mt-8 font-serif text-2xl text-brass italic">"{brand.tagline}"</p>
+    <footer className="site-footer" data-nav-theme="dark" data-snap>
+      <div className="wrap">
+        <div className="foot-grid" data-reveal="up">
+          <div className="foot-brand-col">
+            <button
+              type="button"
+              className="foot-brand"
+              onClick={() => scrollToId('home')}
+              aria-label="Gaze Optics — back to top"
+            >
+              <Glasses strokeWidth={1.8} aria-hidden="true" />
+              Gaze Optics
+            </button>
+            <p className="foot-tag">{footer.tagline}</p>
+            <p className="foot-offer">
+              Free eye test with every complete pair made in-store.
+            </p>
           </div>
 
-          {/* Explore */}
           <nav aria-label="Footer">
-            <h3 className="text-[11px] font-bold tracking-[0.28em] text-ivory/60 uppercase">Explore</h3>
-            <ul className="mt-5 space-y-3">
-              {navLinks.map((link) => (
+            <h2 className="foot-h">Explore</h2>
+            <ul className="foot-list">
+              {EXPLORE.map((link) => (
                 <li key={link.id}>
-                  <button
-                    type="button"
-                    onClick={() => scrollToId(link.id)}
-                    className="text-sm text-ivory/70 transition-colors hover:text-brass"
-                  >
+                  <button type="button" onClick={() => scrollToId(link.id)}>
                     {link.label}
                   </button>
                 </li>
@@ -43,89 +46,55 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Services */}
-          <nav aria-label="Footer services">
-            <h3 className="text-[11px] font-bold tracking-[0.28em] text-ivory/60 uppercase">Services</h3>
-            <ul className="mt-5 space-y-3">
-              {services.slice(0, 6).map((s) => (
-                <li key={s.title}>
-                  <button
-                    type="button"
-                    onClick={() => scrollToId('services')}
-                    className="text-sm text-ivory/70 transition-colors hover:text-brass"
-                  >
-                    {s.title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Visit */}
           <div>
-            <h3 className="text-[11px] font-bold tracking-[0.28em] text-ivory/60 uppercase">Visit</h3>
-            <ul className="mt-5 space-y-4 text-sm text-ivory/70">
-              <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brass" />
-                <span>
-                  {locationInfo.address.line1}
-                  <br />
-                  {locationInfo.address.line2}
-                </span>
+            <h2 className="foot-h">Visit</h2>
+            <ul className="foot-list">
+              <li>
+                {locationInfo.address.line1}
+                <br />
+                {locationInfo.address.line2}
+              </li>
+              <li>Monday to Saturday · 10:00 AM – 5:00 PM</li>
+              <li>
+                <a href={locationInfo.phoneHref}>{locationInfo.phoneDisplay}</a>
               </li>
               <li>
-                <a href={locationInfo.phoneHref} className="flex items-center gap-3 transition-colors hover:text-brass">
-                  <Phone className="h-4 w-4 shrink-0 text-brass" />
-                  {locationInfo.phoneDisplay}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={locationInfo.whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 transition-colors hover:text-brass"
-                >
-                  <WhatsAppIcon className="h-4 w-4 shrink-0 text-brass" />
+                <a href={locationInfo.whatsappHref} target="_blank" rel="noopener noreferrer">
                   WhatsApp
                 </a>
               </li>
               <li>
-                <a
-                  href={locationInfo.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 transition-colors hover:text-brass"
-                >
-                  <InstagramIcon className="h-4 w-4 shrink-0 text-brass" />
-                  {locationInfo.instagramHandle}
+                <a href={locationInfo.instagram} target="_blank" rel="noopener noreferrer">
+                  Instagram · {locationInfo.instagramHandle}
                 </a>
               </li>
               <li>
                 <a
-                  href={locationInfo.reviewUrl}
+                  className="btn btn-light"
+                  href={BOOK_LINK}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 transition-colors hover:text-brass"
                 >
-                  <Star className="h-4 w-4 shrink-0 text-brass" />
-                  Leave a review
+                  Book an eye test{' '}
+                  <span className="arr">
+                    <ArrowUpRight aria-hidden="true" />
+                  </span>
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-porcelain/10 pt-8 sm:flex-row">
-          <p className="text-xs text-ivory/50">{footer.copyright}</p>
-          <p className="text-xs tracking-[0.18em] text-ivory/50 uppercase">{footer.madeWith}</p>
+        <div className="foot-bottom">
+          <span>{footer.copyright}</span>
+          <span>{footer.madeWith}</span>
           <button
             type="button"
+            className="foot-top"
             onClick={() => scrollToId('home')}
-            className="inline-flex items-center gap-2 rounded-full border border-porcelain/15 px-4 py-2 text-[10px] font-bold tracking-[0.2em] text-porcelain/70 uppercase transition-colors hover:border-brass hover:text-brass"
             aria-label="Back to top"
           >
-            Top <ArrowUp className="h-3 w-3" />
+            Top <ArrowUp aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -91,11 +91,10 @@ export const about = {
     'Honest, transparent pricing',
     'Frames chosen with you, not for you',
   ],
-  // Stock photo until you replace it with a real store/team photo (see ASSETS.md)
-  // Note: relative path (no leading slash) so it works on GitHub Pages sub-path deployments.
+  // Replace with a real store/team photo when you have one (see ASSETS.md).
   photo: {
-    src: 'img/about.jpg',
-    alt: 'Optometrist performing a comprehensive eye examination in the clinic',
+    src: 'img/gallery/exam-suite.jpg',
+    alt: 'Trial lens set, occluder paddle and a framed eye chart on a cream desk',
     caption: 'Care in practice',
   },
 }
@@ -112,44 +111,37 @@ export const services = [
   {
     icon: 'scan-eye',
     title: 'Eye Testing',
-    description:
-      'Comprehensive eye examinations with modern diagnostic equipment, delivered by an optician who explains every step. Free when you make your complete glasses with us.',
+    description: 'Comprehensive eye exams with modern equipment. Free with your complete glasses.',
   },
   {
     icon: 'glasses',
     title: 'Prescription Glasses',
-    description:
-      'Precision-ground lenses fitted into frames you will love — from everyday clarity to blue-light and progressive options.',
+    description: 'Precision lenses fitted to frames you love.',
   },
   {
     icon: 'sun',
     title: 'Sunglasses',
-    description:
-      'UV-protected, polarised styles from premium brands — because your eyes deserve protection that looks this good.',
+    description: 'UV-protected, polarised styles for bright days.',
   },
   {
     icon: 'focus',
     title: 'Contact Lenses',
-    description:
-      'Professional contact lens fitting, trial lenses, and care guidance to keep your eyes comfortable all day.',
+    description: 'Professional fitting, trial lenses and aftercare.',
   },
   {
     icon: 'frame',
     title: 'Frame Selection',
-    description:
-      'A guided, unhurried selection experience. We study your face, your style, and your prescription to find the perfect match.',
+    description: 'A guided, unhurried fitting for your face and style.',
   },
   {
     icon: 'aperture',
     title: 'Lens Consultation',
-    description:
-      'Thin lenses, coatings, tints, and progressive designs — honest advice on what your eyes actually need.',
+    description: 'Honest advice on coatings, tints and progressive designs.',
   },
   {
     icon: 'wrench',
     title: 'Repairs & Adjustments',
-    description:
-      'Temple tightening, nose-pad replacement, screw repairs, and re-fitting — quick, careful service for frames from any store.',
+    description: 'Quick fixes, adjustments and re-fits for any frame.',
   },
 ]
 
@@ -239,23 +231,23 @@ export const lensGuide = {
 export const experience = {
   eyebrow: 'The Showroom',
   heading: 'Eyewear as an experience, not a transaction',
-  text: 'There is no online catalogue and no endless scrolling — because great eyewear cannot be judged on a screen. Step into our showroom, try the frames, feel the materials, and let our team guide you.',
+  text: 'Great eyewear cannot be judged on a screen. Step in, try the frames, feel the materials — and let us guide you.',
   pillars: [
     {
       title: 'Curated Collections',
-      text: 'Every frame on our wall is chosen for quality, character, and wearability — a tight edit, not a warehouse.',
+      text: 'A tight edit of frames chosen for quality and character.',
     },
     {
       title: 'Premium Brands',
-      text: 'We carry hand-picked brands known for craftsmanship, materials, and timeless design.',
+      text: 'Hand-picked names known for craft and timeless design.',
     },
     {
       title: 'Personalized Fitting',
-      text: 'Face shape, skin tone, lifestyle, prescription — the frame is fitted to you, not the other way around.',
+      text: 'The frame is fitted to your face, not the other way around.',
     },
     {
       title: 'In-Store Consultation',
-      text: 'Sit down with our team. Ask questions, compare options, take your time. No pressure, ever.',
+      text: 'Take your time. No pressure, ever.',
     },
   ],
   // TODO: replace with the brands you actually carry
@@ -312,52 +304,28 @@ export const faq = {
   items: [
     {
       q: 'Do I need an appointment for an eye test?',
-      a: 'Walk-ins are always welcome. For eye exams and contact lens fittings we recommend booking ahead on WhatsApp so our optician can give you their full attention.',
-    },
-    {
-      q: 'How long does a comprehensive eye test take?',
-      a: 'Around 20–30 minutes, including a relaxed conversation about your vision needs, screen habits, and lifestyle.',
+      a: 'Walk-ins are always welcome. For eye exams and contact lens fittings, message us on WhatsApp to book ahead so we can give you our full attention.',
     },
     {
       q: 'Is the free eye test really free?',
       a: 'Yes — your comprehensive eye test is complimentary when you have your complete glasses made at Gaze Optics.',
     },
     {
+      q: 'Where are you, and when are you open?',
+      a: 'We are opposite KFC, Elim Veng, New Lamka, Churachandpur — 795006. Open Monday to Saturday, 10:00 AM to 5:00 PM. Closed on Sundays.',
+    },
+    {
       q: 'Can you repair or adjust glasses bought elsewhere?',
-      a: 'Absolutely. Small adjustments and nose-pad or screw fixes are done on the spot — often free. Larger repairs depend on the parts needed.',
+      a: 'Yes. Small adjustments, nose-pad and screw fixes are done on the spot. Larger repairs depend on the parts needed.',
     },
     {
       q: 'Do you fit contact lenses?',
-      a: 'Yes — professional fitting with trial lenses, a follow-up, and clear care guidance so your lenses stay comfortable all day.',
-    },
-    {
-      q: 'Where exactly is Gaze Optics located?',
-      a: 'We are on Elim Veng in New Lamka, Churachandpur — directly opposite KFC, so you cannot miss us. Find us on Google Maps for turn-by-turn directions.',
-    },
-    {
-      q: 'What are your opening hours?',
-      a: 'Monday to Saturday, 10:00 AM to 5:00 PM. We are closed on Sundays — but you can still message us on WhatsApp and we will reply once we open.',
-    },
-    {
-      q: 'How often should I get my eyes tested?',
-      a: 'Most adults should have an eye test every one to two years — sooner if you notice changes in your vision, discomfort, or if you are over 40 or managing a condition like diabetes.',
-    },
-    {
-      q: 'Can I get sunglasses with my prescription?',
-      a: 'Yes. We make prescription sunglasses with UV protection, and polarized options that cut glare — so you can see clearly and comfortably in the sun.',
-    },
-    {
-      q: 'Can you put lenses into a frame I already own?',
-      a: 'Yes, we fit lenses into most frames you bring in — we will check the frame first and advise honestly if it is suitable for your prescription.',
+      a: 'Yes — professional fitting with trial lenses, a follow-up, and clear care guidance.',
     },
     // TODO: confirm the turnaround times below with your lab — they can vary by lens type and supplier.
     {
       q: 'How long does it take to make my glasses?',
-      a: 'Most single-vision glasses are ready the same day or the next day. Advanced lenses like progressive, photochromic, or high-index designs may take a few extra days — we will tell you the exact time when you order.',
-    },
-    {
-      q: 'Do you test children\'s eyes?',
-      a: 'Yes — we welcome children for eye exams and carry durable frames that fit young faces. It is a good idea to have kids tested before starting school and about once a year after that.',
+      a: 'Most single-vision glasses are ready the same day or the next day. Progressive, photochromic and high-index lenses may take a few extra days — we will tell you the exact time when you order.',
     },
   ],
 }
@@ -365,7 +333,7 @@ export const faq = {
 export const locationInfo = {
   eyebrow: 'Visit Us',
   heading: 'Come see us in person',
-  text: 'Walk-ins are welcome. For eye exams and contact lens fittings, we recommend booking ahead so we can give you our full attention.',
+  text: 'Walk-ins are welcome. Message us on WhatsApp to book ahead for eye exams and fittings.',
   // Real address — edit here if it ever changes.
   address: {
     line1: 'Opposite KFC, Elim Veng',
@@ -413,17 +381,17 @@ export const locationInfo = {
   reviewUrl: 'https://maps.app.goo.gl/rYPn38XVWmwEEHqj9',
 }
 
-// Photos are licensed stock imagery (Pexels, free to use) until you replace
-// them with your own store photos — see ASSETS.md for how.
+// Photos in public/img/gallery are placeholder imagery made for this design —
+// replace them with your own store photos when you have them (see ASSETS.md).
 // Drop your photo at public/img/gallery/<name>.jpg and set src to 'img/gallery/<name>.jpg'
 // (relative path, no leading slash — required for GitHub Pages sub-path deployments).
 export const gallery = [
-  { title: 'The Storefront', tag: 'Exterior', src: 'img/gallery/storefront.jpg', alt: 'Eyewear showcase display under bright light', tone: 'sand' },
-  { title: 'The Frame Wall', tag: 'Showroom', src: 'img/gallery/frame-wall.jpg', alt: 'Eyeglasses arranged on a display shelf', tone: 'ink' },
-  { title: 'Examination Suite', tag: 'Eye Care', src: 'img/gallery/exam-suite.jpg', alt: 'Optometrist checking a customers eyesight', tone: 'brass' },
-  { title: 'Lens & Craft', tag: 'Precision', src: 'img/gallery/lens-craft.jpg', alt: 'Close-up detail of an eyeglass lens and frame', tone: 'olive' },
-  { title: 'The Fitting Lounge', tag: 'Experience', src: 'img/gallery/fitting-lounge.jpg', alt: 'Customer browsing eyeglasses in the showroom', tone: 'bronze' },
-  { title: 'Collections in Detail', tag: 'Eyewear', src: 'img/gallery/collections.jpg', alt: 'Premium sunglasses product photography', tone: 'porcelain' },
+  { title: 'The Showroom', tag: 'Interior', src: 'img/gallery/showroom.jpg', alt: 'Sunlit showroom with a wall of eyeglass frames, an oak bench and a green plant', tone: 'sand' },
+  { title: 'The Frame Wall', tag: 'Eyewear', src: 'img/gallery/frame-wall.jpg', alt: 'Four neat rows of eyeglass frames on a cream wall above a wooden console and round mirror', tone: 'ink' },
+  { title: 'Examination Room', tag: 'Eye Care', src: 'img/gallery/exam-suite.jpg', alt: 'Wooden trial lens set, occluder paddle and a framed eye chart on a warm desk', tone: 'brass' },
+  { title: 'Lens & Craft', tag: 'Precision', src: 'img/gallery/lens-craft.jpg', alt: 'Round tortoiseshell glasses on cream paper, sunlight refracting through the lens', tone: 'olive' },
+  { title: 'The Fitting Lounge', tag: 'Experience', src: 'img/gallery/fitting-lounge.jpg', alt: 'Arched mirror, oak stool and a side table with folded glasses in the fitting lounge', tone: 'bronze' },
+  { title: 'Collections in Detail', tag: 'Sunglasses', src: 'img/gallery/collections.jpg', alt: 'Three tortoiseshell sunglasses resting on a travertine plinth in warm sunlight', tone: 'porcelain' },
 ]
 
 export const contactSection = {
@@ -442,3 +410,138 @@ export const footer = {
   copyright: `© ${new Date().getFullYear()} Gaze Optics. All rights reserved.`,
   madeWith: 'Crafted with care in Churachandpur, Manipur.',
 }
+
+/**
+ * Opening — "Open in Daylight" hero: the pill photo window and its copy.
+ * Photos use relative paths (no leading slash) so they work on GitHub Pages.
+ */
+export const opening = {
+  copy: 'A neighbourhood optical showroom in New Lamka. Comprehensive eye tests, precision lenses and hand-picked frames — chosen in person, fitted to you.',
+  hint: 'Find your lens',
+  slides: [
+    'img/gallery/showroom.jpg',
+    'img/gallery/hand-frames.jpg',
+    'img/gallery/lens-craft.jpg',
+    'img/gallery/frame-wall.jpg',
+    'img/gallery/collections.jpg',
+  ],
+}
+
+/** Chip icon names used by the lens slider. */
+export type LensChipIcon =
+  | 'screen' | 'book' | 'eye' | 'lamp' | 'moon' | 'sun' | 'route'
+  | 'clock' | 'spark' | 'road' | 'wave' | 'shield' | 'layers'
+  | 'user' | 'line' | 'comfort'
+
+/**
+ * Lens slider — the colour-flood lens explorer. Names and full descriptions
+ * live in lensGuide.types above; each entry here adds the slider's colour,
+ * short tagline and floating fact chips. Order matches the tab order.
+ */
+export const lensSlides: {
+  id: string
+  color: string
+  tint: string
+  filt: string
+  tagline: string
+  chips: [LensChipIcon, string][]
+}[] = [
+  {
+    id: 'blue-cut',
+    color: '#4f63a0',
+    tint: 'rgba(64,96,214,.46)',
+    filt: 'saturate(.82) hue-rotate(-6deg) brightness(.94)',
+    tagline: 'Softens harsh screen light — for long days at the desk.',
+    chips: [
+      ['screen', 'Blocks screen glare'],
+      ['book', 'For work & study'],
+      ['eye', 'Gentler on the eyes'],
+      ['lamp', 'Clear indoors'],
+      ['moon', 'For night screens'],
+    ],
+  },
+  {
+    id: 'photochromic',
+    color: '#9a6527',
+    tint: 'rgba(120,78,20,.34)',
+    filt: 'sepia(.34) saturate(1.06) brightness(.97)',
+    tagline: 'Clear indoors, dark in sunlight — one pair that keeps up.',
+    chips: [
+      ['sun', 'Darkens in sunlight'],
+      ['lamp', 'Clear indoors'],
+      ['route', 'For commuters'],
+      ['clock', 'One pair, all day'],
+      ['spark', 'Reacts to UV'],
+    ],
+  },
+  {
+    id: 'polarized',
+    color: '#3b7663',
+    tint: 'rgba(18,88,68,.4)',
+    filt: 'saturate(.68) contrast(1.08) brightness(.97)',
+    tagline: 'Cuts glare from roads, water and bright sky.',
+    chips: [
+      ['road', 'Glare-free driving'],
+      ['wave', 'For fishing & rides'],
+      ['eye', 'Truer colours'],
+      ['shield', 'UV protected'],
+      ['sun', 'For outdoor days'],
+    ],
+  },
+  {
+    id: 'progressive',
+    color: '#a35a4c',
+    tint: 'rgba(160,80,60,.26)',
+    filt: 'saturate(.86) sepia(.05)',
+    tagline: 'Distance to reading in one seamless lens — no line.',
+    chips: [
+      ['eye', 'Near & far in one'],
+      ['line', 'No bifocal line'],
+      ['user', 'For 40 and over'],
+      ['layers', 'Smooth focus change'],
+      ['comfort', 'All-day comfort'],
+    ],
+  },
+  {
+    id: 'hard-coat',
+    color: '#5c6654',
+    tint: 'rgba(30,44,26,.38)',
+    filt: 'saturate(.7) contrast(1.05) brightness(.93)',
+    tagline: 'Everyday armour — a tough coat that shrugs off scratches.',
+    chips: [
+      ['shield', 'Scratch resistant'],
+      ['spark', 'For active days'],
+      ['user', 'Kids & teens'],
+      ['clock', 'Everyday wear'],
+      ['layers', 'Base protection'],
+    ],
+  },
+  {
+    id: 'anti-reflective',
+    color: '#5a4e78',
+    tint: 'rgba(64,44,110,.36)',
+    filt: 'saturate(.78) hue-rotate(16deg) brightness(.95)',
+    tagline: 'Crystal-clear clarity — no reflections in the way.',
+    chips: [
+      ['eye', 'Crystal-clear vision'],
+      ['moon', 'Better night driving'],
+      ['screen', 'Clean on calls'],
+      ['spark', 'No reflections'],
+      ['lamp', 'Sharper detail'],
+    ],
+  },
+  {
+    id: 'high-index',
+    color: '#3a5566',
+    tint: 'rgba(20,58,80,.4)',
+    filt: 'saturate(.72) contrast(1.06) brightness(.95)',
+    tagline: 'Thin and light — made for strong prescriptions.',
+    chips: [
+      ['layers', 'Thin & light'],
+      ['eye', 'Strong prescriptions'],
+      ['line', 'Slim frame ready'],
+      ['comfort', 'More comfortable'],
+      ['spark', 'Less edge thickness'],
+    ],
+  },
+]

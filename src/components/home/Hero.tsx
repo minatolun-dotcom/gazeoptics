@@ -1,174 +1,509 @@
-import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { CalendarCheck, Check } from 'lucide-react'
-import { booking, hero, locationInfo } from '../../content/site'
-import { Button } from '../ui/Button'
-import { PandaVisual } from './PandaVisual'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowUpRight, Glasses, Pause, Play, RotateCcw } from 'lucide-react'
+import { opening } from '../../content/site'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { scrollToId } from '../../lib/scroll'
 
-export function Hero({ ready = true }: { ready?: boolean }) {
-  /** Hidden state for entrance elements, shown once the preloader is done. */
-  const hidden = { opacity: 0, y: 24 }
-  const shown = { opacity: 1, y: 0 }
-  const sectionRef = useRef<HTMLElement>(null)
-  const reduce = useReducedMotion()
+const DUR = 2100
 
-  // Subtle parallax + fade as you scroll away from the hero.
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  })
-  const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140])
-  const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0])
+/**
+ * "Open in Daylight" hero.
+ * A hairline opens between GA and ZE into a pill photo window while the
+ * paper, footer and controls settle in around it. Replayable, pausable,
+ * and static when the visitor prefers reduced motion.
+ */
+export function Hero() {
+  const reduced = usePrefersReducedMotion()
+  const reducedRef = useRef(reduced)
+  const [phase, setPhase] = useState<'run' | 'idle'>(reduced ? 'idle' : 'run')
+  const phaseRef = useRef<'run' | 'idle'>(phase)
+  const [slide, setSlide] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  const paperRef = useRef<HTMLDivElement>(null)
+  const wordRef = useRef<HTMLDivElement>(null)
+  const pillRef = useRef<HTMLDivElement>(null)
+  const haloRef = useRef<HTMLDivElement>(null)
+  const iconLRef = useRef<HTMLSpanElement>(null)
+  const pauseRef = useRef<HTMLButtonElement>(null)
+  const hintRef = useRef<HTMLAnchorElement>(null)
+  const footRef = useRef<HTMLDivElement>(null)
+  const ruleRef = useRef<HTMLSpanElement>(null)
+
+  const animsRef = useRef<Animation[]>([])
+  const timerRef = useRef(0)
+  const busyRef = useRef(false)
+
+  /* ---------- build the reveal timeline ---------- */
+  const buildTimeline = useCallback((): Animation[] => {
+    const wordEl = wordRef.current
+    const pill = pillRef.current
+    const halo = haloRef.current
+    const paper = paperRef.current
+    const foot = footRef.current
+    const rule = ruleRef.current
+    if (!wordEl || !pill || !halo || !paper || !foot || !rule) return []
+
+    const fs = parseFloat(getComputedStyle(wordEl).fontSize)
+    const mobile = window.innerWidth <= 720
+    const px = (v: number) => `${v.toFixed(2)}px`
+    const list: Animation[] = []
+
+    if (!mobile) {
+      const hair = 0.012 * fs
+      const slit = 0.16 * fs
+      const circ = 1.81 * fs
+      const full = 3.62 * fs
+      list.push(
+        pill.animate(
+          [
+            { width: px(hair), offset: 0 },
+            { width: px(hair), offset: 0.14, easing: 'cubic-bezier(.5,0,.3,1)' },
+            { width: px(slit), offset: 0.3, easing: 'cubic-bezier(.45,0,.3,1)' },
+            { width: px(circ), offset: 0.58, easing: 'cubic-bezier(.4,0,.2,1)' },
+            { width: px(full), offset: 1 },
+          ],
+          { duration: DUR, fill: 'both', easing: 'linear' },
+        ),
+        pill.animate(
+          [
+            { clipPath: 'inset(50% 0)', offset: 0, easing: 'cubic-bezier(.5,0,.3,1)' },
+            { clipPath: 'inset(0)', offset: 0.14 },
+            { clipPath: 'inset(0)', offset: 1 },
+          ],
+          { duration: DUR, fill: 'both' },
+        ),
+        pill.animate(
+          [
+            {
+              marginLeft: px(0.026 * fs),
+              marginRight: px(0.026 * fs),
+              offset: 0,
+              easing: 'cubic-bezier(.5,0,.3,1)',
+            },
+            {
+              marginLeft: px(0.026 * fs),
+              marginRight: px(0.026 * fs),
+              offset: 0.14,
+              easing: 'cubic-bezier(.45,0,.3,1)',
+            },
+            {
+              marginLeft: px(0.05 * fs),
+              marginRight: px(0.05 * fs),
+              offset: 0.58,
+              easing: 'cubic-bezier(.4,0,.2,1)',
+            },
+            { marginLeft: px(0.085 * fs), marginRight: px(0.085 * fs), offset: 1 },
+          ],
+          { duration: DUR, fill: 'both' },
+        ),
+        halo.animate(
+          [
+            { opacity: 1, offset: 0 },
+            { opacity: 1, offset: 0.14, easing: 'linear' },
+            { opacity: 0, offset: 0.3 },
+            { opacity: 0, offset: 1 },
+          ],
+          { duration: DUR, fill: 'both' },
+        ),
+      )
+    } else {
+      const W = window.innerWidth - 40
+      const H = W / 1.85
+      list.push(
+        pill.animate(
+          [
+            { height: '1.5px', offset: 0 },
+            { height: '1.5px', offset: 0.14, easing: 'cubic-bezier(.5,0,.3,1)' },
+            { height: px(H * 0.1), offset: 0.3, easing: 'cubic-bezier(.45,0,.3,1)' },
+            { height: px(H * 0.55), offset: 0.58, easing: 'cubic-bezier(.4,0,.2,1)' },
+            { height: px(H), offset: 1 },
+          ],
+          { duration: DUR, fill: 'both', easing: 'linear' },
+        ),
+        pill.animate(
+          [
+            { clipPath: 'inset(0 50%)', offset: 0, easing: 'cubic-bezier(.5,0,.3,1)' },
+            { clipPath: 'inset(0 0%)', offset: 0.14 },
+            { clipPath: 'inset(0 0%)', offset: 1 },
+          ],
+          { duration: DUR, fill: 'both' },
+        ),
+        pill.animate(
+          [
+            {
+              marginTop: px(0.03 * fs),
+              marginBottom: px(0.03 * fs),
+              offset: 0,
+              easing: 'cubic-bezier(.5,0,.3,1)',
+            },
+            {
+              marginTop: px(0.03 * fs),
+              marginBottom: px(0.03 * fs),
+              offset: 0.14,
+              easing: 'cubic-bezier(.45,0,.3,1)',
+            },
+            {
+              marginTop: px(0.1 * fs),
+              marginBottom: px(0.1 * fs),
+              offset: 0.58,
+            },
+            { marginTop: px(0.1 * fs), marginBottom: px(0.1 * fs), offset: 1 },
+          ],
+          { duration: DUR, fill: 'both' },
+        ),
+        halo.animate(
+          [
+            { opacity: 1, offset: 0 },
+            { opacity: 1, offset: 0.14, easing: 'linear' },
+            { opacity: 0, offset: 0.3 },
+            { opacity: 0, offset: 1 },
+          ],
+          { duration: DUR, fill: 'both' },
+        ),
+      )
+    }
+
+    list.push(
+      paper.animate(
+        [
+          { opacity: 0, offset: 0 },
+          { opacity: 0, offset: 0.45, easing: 'cubic-bezier(.4,0,.2,1)' },
+          { opacity: 1, offset: 0.78 },
+          { opacity: 1, offset: 1 },
+        ],
+        { duration: DUR, fill: 'both' },
+      ),
+      foot.animate(
+        [
+          { transform: 'translateY(160%)', offset: 0 },
+          { transform: 'translateY(160%)', offset: 0.52, easing: 'cubic-bezier(.2,.8,.2,1)' },
+          { transform: 'translateY(0)', offset: 0.9 },
+          { transform: 'translateY(0)', offset: 1 },
+        ],
+        { duration: DUR, fill: 'both' },
+      ),
+      rule.animate(
+        [
+          { transform: 'scaleX(0)', offset: 0 },
+          { transform: 'scaleX(0)', offset: 0.4, easing: 'cubic-bezier(.22,.8,.3,1)' },
+          { transform: 'scaleX(1)', offset: 0.95 },
+          { transform: 'scaleX(1)', offset: 1 },
+        ],
+        { duration: DUR, fill: 'both' },
+      ),
+    )
+
+    if (iconLRef.current) {
+      list.push(
+        iconLRef.current.animate(
+          [
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: 0.8, easing: 'cubic-bezier(.2,.8,.2,1)' },
+            { opacity: 1, offset: 1 },
+          ],
+          { duration: DUR, fill: 'both' },
+        ),
+      )
+    }
+    if (pauseRef.current) {
+      list.push(
+        pauseRef.current.animate(
+          [
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: 0.8, easing: 'cubic-bezier(.2,.8,.2,1)' },
+            { opacity: 1, offset: 1 },
+          ],
+          { duration: DUR, fill: 'both' },
+        ),
+      )
+    }
+    if (hintRef.current) {
+      list.push(
+        hintRef.current.animate(
+          [
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: 0.62, easing: 'cubic-bezier(.2,.8,.2,1)' },
+            { opacity: 1, offset: 0.95 },
+            { opacity: 1, offset: 1 },
+          ],
+          { duration: DUR, fill: 'both' },
+        ),
+      )
+    }
+    return list
+  }, [])
+
+  /* ---------- play, settle, replay ---------- */
+  const startReveal = useCallback(() => {
+    if (reducedRef.current) return
+    window.clearTimeout(timerRef.current)
+    animsRef.current.forEach((a) => {
+      try {
+        a.cancel()
+      } catch {
+        /* ignore */
+      }
+    })
+    const anims = buildTimeline()
+    animsRef.current = anims
+    anims.forEach((a) => a.play())
+    // settle on the CSS final state once the timeline is over
+    timerRef.current = window.setTimeout(() => {
+      if (busyRef.current) return
+      anims.forEach((a) => {
+        try {
+          a.cancel()
+        } catch {
+          /* ignore */
+        }
+      })
+      if (animsRef.current === anims) animsRef.current = []
+      phaseRef.current = 'idle'
+      setPhase('idle')
+    }, DUR + 90)
+  }, [buildTimeline])
+
+  const playFromPre = useCallback(() => {
+    phaseRef.current = 'run'
+    setPhase('run')
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        busyRef.current = false
+        startReveal()
+      }),
+    )
+  }, [startReveal])
+
+  const replay = useCallback(() => {
+    if (reducedRef.current || busyRef.current) return
+    window.clearTimeout(timerRef.current)
+    const anims = animsRef.current
+    if (!anims.length) {
+      busyRef.current = true
+      playFromPre()
+      return
+    }
+    busyRef.current = true
+    anims.forEach((a) => a.reverse())
+    Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(() => {
+      anims.forEach((a) => {
+        try {
+          a.cancel()
+        } catch {
+          /* ignore */
+        }
+      })
+      animsRef.current = []
+      playFromPre()
+    })
+  }, [playFromPre])
+
+  /* reduced-motion preference → settle immediately */
+  useEffect(() => {
+    reducedRef.current = reduced
+    if (!reduced) return
+    window.clearTimeout(timerRef.current)
+    animsRef.current.forEach((a) => {
+      try {
+        a.cancel()
+      } catch {
+        /* ignore */
+      }
+    })
+    animsRef.current = []
+    busyRef.current = false
+    phaseRef.current = 'idle'
+    setPhase('idle')
+  }, [reduced])
+
+  /* first play, once fonts are ready */
+  useEffect(() => {
+    if (reduced) return
+    let cancelled = false
+    const fonts =
+      document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
+    Promise.race([fonts, new Promise((r) => window.setTimeout(r, 1400))]).then(() => {
+      if (cancelled || phaseRef.current !== 'run' || busyRef.current) return
+      startReveal()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [reduced, startReveal])
+
+  /* cleanup on unmount */
+  useEffect(
+    () => () => {
+      window.clearTimeout(timerRef.current)
+      animsRef.current.forEach((a) => {
+        try {
+          a.cancel()
+        } catch {
+          /* ignore */
+        }
+      })
+    },
+    [],
+  )
+
+  /* width change mid-reveal → measure again and replay */
+  useEffect(() => {
+    let lastW = window.innerWidth
+    let rz = 0
+    const onResize = () => {
+      window.clearTimeout(rz)
+      rz = window.setTimeout(() => {
+        if (window.innerWidth === lastW) return
+        lastW = window.innerWidth
+        if (phaseRef.current === 'run' && !busyRef.current) startReveal()
+      }, 180)
+    }
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.clearTimeout(rz)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [startReveal])
+
+  /* photo slideshow inside the pill */
+  useEffect(() => {
+    opening.slides.slice(1).forEach((src) => {
+      const im = new window.Image()
+      im.src = src
+    })
+  }, [])
+
+  useEffect(() => {
+    if (reduced || paused) return
+    const id = window.setInterval(() => {
+      if (!document.hidden) setSlide((i) => (i + 1) % opening.slides.length)
+    }, 3600)
+    return () => window.clearInterval(id)
+  }, [reduced, paused])
+
+  const showPause = !reduced
 
   return (
     <section
       id="home"
-      ref={sectionRef}
-      className="relative flex min-h-svh items-center overflow-hidden pt-24 pb-16 lg:pt-28"
+      className={`hero${phase === 'run' ? ' is-anim' : ''}`}
+      data-nav-theme="ink"
     >
-      {/* Ambient background */}
-      <div aria-hidden className="absolute inset-0">
-        <div className="absolute -top-32 -left-24 h-[34rem] w-[34rem] rounded-full bg-brass/10 blur-[110px]" />
-        <div className="absolute right-0 bottom-0 h-[28rem] w-[28rem] rounded-full bg-sand/70 blur-[100px]" />
-        <span aria-hidden className="ghost-word absolute -top-4 right-4 hidden lg:block">
-          Optics
-        </span>
+      <h1 className="sr-only">Gaze Optics — eye care, in the open</h1>
+
+      <div className="hero-paper" ref={paperRef} aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+          <g>
+            <path d="M-100 800 C 240 690 420 560 700 480 S 1160 280 1560 60" strokeWidth="2.2" opacity=".8" />
+            <path d="M-100 880 C 280 770 440 660 740 570 S 1220 390 1560 180" strokeWidth="3.6" opacity=".7" />
+            <path d="M-100 700 C 200 620 380 480 640 400 S 1080 210 1480 10" strokeWidth="1.4" opacity=".65" />
+            <path d="M-80 640 C 240 560 420 420 680 350 S 1120 180 1500 -20" strokeWidth="3" opacity=".6" />
+            <path d="M-120 930 C 300 820 520 720 820 620 S 1280 440 1620 230" strokeWidth="1.8" opacity=".75" />
+            <path d="M-60 540 C 220 470 400 340 640 280 S 1040 130 1400 -40" strokeWidth="2.6" opacity=".55" />
+            <path d="M-120 960 C 320 870 560 780 860 680 S 1320 520 1660 330" strokeWidth="2" opacity=".7" />
+            <path d="M20 920 C 340 800 520 700 800 600 S 1200 430 1520 280" strokeWidth="1.2" opacity=".55" />
+            <path d="M-100 760 C 260 650 450 520 720 450 S 1180 250 1580 40" strokeWidth="3.9" opacity=".65" />
+            <path d="M-100 500 C 200 430 380 310 620 250 S 1000 120 1340 -50" strokeWidth="1.5" opacity=".6" />
+            <path d="M180 930 C 420 820 600 740 880 650 S 1280 490 1600 320" strokeWidth="2.8" opacity=".6" />
+            <path d="M-100 860 C 260 770 500 660 780 580 S 1240 420 1580 250" strokeWidth="1.3" opacity=".8" />
+            <path d="M-90 590 C 230 510 410 380 660 310 S 1080 160 1460 -30" strokeWidth="2.4" opacity=".55" />
+            <path d="M-80 680 C 250 590 440 470 690 400 S 1140 240 1520 60" strokeWidth="3.2" opacity=".6" />
+            <path d="M-120 900 C 300 800 560 700 840 610 S 1290 460 1600 300" strokeWidth="1.6" opacity=".7" />
+          </g>
+        </svg>
       </div>
 
-      {/* Parallax content */}
-      <motion.div
-        style={{ y, opacity }}
-        className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:px-10"
-      >
-        {/* Copy */}
-        <div className="max-w-xl">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            transition={{ delay: 0.02, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-6"
-          >
-            <span className="inline-flex items-center gap-2.5 rounded-full border border-brass/40 bg-brass/10 px-4 py-2 text-[10px] font-bold tracking-[0.2em] text-bronze uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-brass" aria-hidden />
-              {hero.offerBadge}
-            </span>
-          </motion.div>
-
-          <motion.p
-            initial={hidden}
-            animate={ready ? shown : hidden}
-            transition={{ delay: 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.32em] text-bronze uppercase"
-          >
-            <span className="h-px w-10 bg-brass" />
-            {hero.eyebrow}
-          </motion.p>
-
-          <motion.h1
-            initial={hidden}
-            animate={ready ? shown : hidden}
-            transition={{ delay: 0.22, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 font-serif text-[2.9rem] leading-[1.02] font-medium text-balance sm:text-6xl lg:text-[4.6rem]"
-          >
-            {hero.title[0]}
-            <br />
-            <em className="italic text-brass">{hero.title[1]}</em>
-          </motion.h1>
-
-          <motion.p
-            initial={hidden}
-            animate={ready ? shown : hidden}
-            transition={{ delay: 0.36, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 max-w-md text-base leading-relaxed text-taupe sm:text-lg"
-          >
-            {hero.subtitle}
-          </motion.p>
-
-          <motion.div
-            initial={hidden}
-            animate={ready ? shown : hidden}
-            transition={{ delay: 0.5, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-9 flex flex-wrap items-center gap-4"
-          >
-            <Button target={hero.ctaPrimary.target}>{hero.ctaPrimary.label}</Button>
-            <Button variant="outline" href={locationInfo.map.shortLink}>
-              {hero.ctaDirections.label}
-            </Button>
-            <Button
-              href={booking.waLink(booking.buildEyeTestMessage())}
-              icon={<CalendarCheck className="h-4 w-4" />}
+      <div className="hero-stage">
+        <div className="hero-word" ref={wordRef}>
+          <span className="hero-half" aria-hidden="true">
+            GA
+          </span>
+          <div className="hero-pill" ref={pillRef}>
+            <div
+              className={`hero-slides${paused || reduced ? ' is-paused' : ''}`}
+              aria-hidden="true"
             >
-              {hero.ctaBook.label}
-            </Button>
-            <Button variant="ghost" target={hero.ctaTertiary.target} arrow={false}>
-              {hero.ctaTertiary.label}
-            </Button>
-          </motion.div>
-
-          <motion.ul
-            initial={{ opacity: 0 }}
-            animate={ready ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ delay: 0.72, duration: 0.9 }}
-            className="mt-10 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-ink/10 pt-6"
-          >
-            {hero.trustPoints.map((point) => (
-              <li key={point} className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-ink/70 uppercase">
-                <Check className="h-3.5 w-3.5 text-brass" strokeWidth={3} />
-                {point}
-              </li>
-            ))}
-          </motion.ul>
+              {opening.slides.map((src, i) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt=""
+                  className={i === slide ? 'is-on' : undefined}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                />
+              ))}
+            </div>
+            <div className="hero-halo" ref={haloRef} aria-hidden="true" />
+            <span className="hero-picon is-left" ref={iconLRef} aria-hidden="true">
+              <Glasses strokeWidth={1.8} />
+            </span>
+            {showPause && (
+              <button
+                ref={pauseRef}
+                type="button"
+                className="hero-picon is-right"
+                onClick={() => setPaused((v) => !v)}
+                aria-label={paused ? 'Play photo slideshow' : 'Pause photo slideshow'}
+                aria-pressed={paused}
+              >
+                {paused ? (
+                  <Play fill="currentColor" aria-hidden="true" />
+                ) : (
+                  <Pause fill="currentColor" aria-hidden="true" />
+                )}
+              </button>
+            )}
+          </div>
+          <span className="hero-half" aria-hidden="true">
+            ZE
+          </span>
         </div>
+      </div>
 
-        {/* Panda mascot — eyes follow the cursor */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.96 }}
-          transition={{ delay: 0.45, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="relative h-[340px] sm:h-[440px] lg:h-[620px]"
-        >
-          <PandaVisual />
-
-          {/* Floating glass chips */}
-          <motion.div
-            animate={reduce ? undefined : { y: [0, -9, 0] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="glass absolute top-8 left-0 hidden rounded-2xl px-5 py-3.5 sm:block"
-          >
-            <p className="text-[10px] font-bold tracking-[0.22em] text-taupe uppercase">Eye Exams</p>
-            <p className="mt-1 text-sm font-semibold text-ink">Comprehensive & certified</p>
-          </motion.div>
-
-          <motion.div
-            animate={reduce ? undefined : { y: [0, -12, 0] }}
-            transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
-            className="glass absolute right-0 bottom-16 hidden rounded-2xl px-5 py-3.5 sm:block"
-          >
-            <p className="text-[10px] font-bold tracking-[0.22em] text-taupe uppercase">The Showroom</p>
-            <p className="mt-1 text-sm font-semibold text-ink">Premium frames, in person</p>
-          </motion.div>
-        </motion.div>
-      </motion.div>
-
-      {/* Scroll cue */}
-      <motion.button
-        type="button"
-        onClick={() => scrollToId('about')}
-        initial={{ opacity: 0 }}
-        animate={ready ? { opacity: 1 } : { opacity: 0 }}
-        transition={{ delay: 1.4, duration: 1 }}
-        className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[10px] tracking-[0.3em] text-taupe uppercase"
-        aria-label="Scroll to about section"
+      <a
+        ref={hintRef}
+        className="hero-hint"
+        href="#lenses"
+        onClick={(e) => {
+          e.preventDefault()
+          scrollToId('lenses')
+        }}
       >
-        Scroll
-        <motion.span
-          animate={reduce ? undefined : { y: [0, 7, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="block h-9 w-px bg-gradient-to-b from-brass to-transparent"
-        />
-      </motion.button>
+        {opening.hint} <ArrowDown aria-hidden="true" />
+      </a>
 
+      <div className="hero-foot" ref={footRef}>
+        <p className="hero-copy">
+          <span className="hero-dc" aria-hidden="true">
+            A
+          </span>
+          {opening.copy}
+        </p>
+        <span className="hero-rule" ref={ruleRef} aria-hidden="true" />
+        <div className="hero-actions">
+          <button
+            type="button"
+            className="hero-replay"
+            onClick={replay}
+            aria-label="Replay the opening reveal"
+            title="Replay reveal"
+          >
+            <RotateCcw strokeWidth={1.8} aria-hidden="true" />
+          </button>
+          <a
+            className="btn btn-dark"
+            href="https://wa.me/919378072478?text=Hello%20Gaze%20Optics!%20I%20would%20like%20to%20book%20an%20eye%20test."
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Book an eye test{' '}
+            <span className="arr">
+              <ArrowUpRight aria-hidden="true" />
+            </span>
+          </a>
+        </div>
+      </div>
     </section>
   )
 }
